@@ -1,0 +1,26 @@
+
+RF INTELLIGENCE PLATFORM
+SVM VS CNN EXPERIMENTAL COMPARISON
+
+Test dataset size: 600
+
+SVM test accuracy: 82.00%
+
+CNN test accuracy: 77.17%
+
+SVM advantage: 4.83
+percentage points.
+
+SVM validation accuracy:
+84.17%
+
+CNN best validation accuracy:
+78.67%
+
+Both models used the same dataset and test indices.
+
+See model_comparison_by_snr.csv and
+model_comparison_by_class.csv for detailed results.
+
+All accuracy values are taken from saved experimental
+evaluation files.

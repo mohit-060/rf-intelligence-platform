@@ -1,0 +1,3 @@
+Model,Test_Examples,Accuracy_Percent
+SVM,600,82.0
+CNN,600,77.16666666666666

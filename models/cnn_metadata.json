@@ -1,0 +1,15 @@
+{
+    "model": "RFModulationCNN",
+    "architecture": "1D CNN",
+    "classes": [
+        "BPSK",
+        "QPSK",
+        "8PSK",
+        "16QAM"
+    ],
+    "input_channels": 2,
+    "sequence_length": 256,
+    "parameter_count": 36452,
+    "best_epoch": 18,
+    "device": "cpu"
+}

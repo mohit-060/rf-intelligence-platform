@@ -1,0 +1,83 @@
+{
+    "model": "1D CNN",
+    "dataset_examples": 4000,
+    "training_examples": 2800,
+    "validation_examples": 600,
+    "test_examples": 600,
+    "validation_accuracy": 0.7866666666666666,
+    "test_accuracy": 0.7716666666666666,
+    "best_epoch": 18,
+    "training_seconds": 20.180594699981157,
+    "trainable_parameters": 36452,
+    "classification_report": {
+        "BPSK": {
+            "precision": 0.925,
+            "recall": 0.9932885906040269,
+            "f1-score": 0.9579288025889967,
+            "support": 149.0
+        },
+        "QPSK": {
+            "precision": 0.8677685950413223,
+            "recall": 0.7,
+            "f1-score": 0.7749077490774908,
+            "support": 150.0
+        },
+        "8PSK": {
+            "precision": 0.9058823529411765,
+            "recall": 0.5133333333333333,
+            "f1-score": 0.6553191489361702,
+            "support": 150.0
+        },
+        "16QAM": {
+            "precision": 0.5683760683760684,
+            "recall": 0.8807947019867549,
+            "f1-score": 0.6909090909090909,
+            "support": 151.0
+        },
+        "accuracy": 0.7716666666666666,
+        "macro avg": {
+            "precision": 0.8167567540896419,
+            "recall": 0.7718541564810287,
+            "f1-score": 0.7697661978779371,
+            "support": 600.0
+        },
+        "weighted avg": {
+            "precision": 0.8161623808702686,
+            "recall": 0.7716666666666666,
+            "f1-score": 0.7693211650251373,
+            "support": 600.0
+        }
+    },
+    "accuracy_by_snr": [
+        {
+            "SNR_dB": -5.0,
+            "Test_Examples": 97,
+            "Accuracy_Percent": 38.144329896907216
+        },
+        {
+            "SNR_dB": 0.0,
+            "Test_Examples": 99,
+            "Accuracy_Percent": 61.61616161616161
+        },
+        {
+            "SNR_dB": 5.0,
+            "Test_Examples": 103,
+            "Accuracy_Percent": 70.87378640776699
+        },
+        {
+            "SNR_dB": 10.0,
+            "Test_Examples": 99,
+            "Accuracy_Percent": 92.92929292929293
+        },
+        {
+            "SNR_dB": 15.0,
+            "Test_Examples": 96,
+            "Accuracy_Percent": 98.95833333333334
+        },
+        {
+            "SNR_dB": 20.0,
+            "Test_Examples": 106,
+            "Accuracy_Percent": 99.05660377358491
+        }
+    ]
+}

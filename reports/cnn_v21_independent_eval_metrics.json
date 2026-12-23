@@ -1,0 +1,223 @@
+{
+    "model": "RFHybridModulationCNN",
+    "model_version": "2.1",
+    "evaluation_type": "independent_same_distribution_synthetic_evaluation",
+    "evaluation_seed": 20261224,
+    "evaluation_dataset_file": "rf_modulation_independent_eval_v21.npz",
+    "evaluation_dataset_sha256": "c42e7875ad7509c5698e6bdb511cbafcaf15968501001c639dccb9fadd537cda",
+    "training_dataset_sha256": "35a6450af8c997175e55a68735cef832e352023be599503b671f9e07ca8e0ac9",
+    "model_sha256": "6f35d2861d1b778fdd66a2611b6cdfa2594603fbf59353b0bd7d246bd762209a",
+    "feature_scaler_sha256": "f8085b2c32a3ea046d1839fb9a60b8e0f984ca8a5b61a531047a8a7ef73fe440",
+    "evaluation_samples": 8000,
+    "classes": [
+        "BPSK",
+        "QPSK",
+        "8PSK",
+        "16QAM"
+    ],
+    "accuracy": 0.704,
+    "accuracy_percent": 70.39999999999999,
+    "balanced_accuracy": 0.704,
+    "balanced_accuracy_percent": 70.39999999999999,
+    "macro_f1": 0.6992539751327503,
+    "mean_maximum_softmax_score": 0.7176138968281448,
+    "classification_report": {
+        "BPSK": {
+            "precision": 0.8124731182795699,
+            "recall": 0.9445,
+            "f1-score": 0.8735260115606936,
+            "support": 2000.0
+        },
+        "QPSK": {
+            "precision": 0.6470264317180616,
+            "recall": 0.5875,
+            "f1-score": 0.6158280922431866,
+            "support": 2000.0
+        },
+        "8PSK": {
+            "precision": 0.628948609146629,
+            "recall": 0.667,
+            "f1-score": 0.647415675806843,
+            "support": 2000.0
+        },
+        "16QAM": {
+            "precision": 0.7100115074798619,
+            "recall": 0.617,
+            "f1-score": 0.6602461209202782,
+            "support": 2000.0
+        },
+        "accuracy": 0.704,
+        "macro avg": {
+            "precision": 0.6996149166560306,
+            "recall": 0.704,
+            "f1-score": 0.6992539751327503,
+            "support": 8000.0
+        },
+        "weighted avg": {
+            "precision": 0.6996149166560307,
+            "recall": 0.704,
+            "f1-score": 0.6992539751327503,
+            "support": 8000.0
+        }
+    },
+    "accuracy_by_snr": [
+        {
+            "snr_db": -5.0,
+            "samples": 1344,
+            "accuracy_percent": 36.532738095238095
+        },
+        {
+            "snr_db": 0.0,
+            "samples": 1355,
+            "accuracy_percent": 52.17712177121771
+        },
+        {
+            "snr_db": 5.0,
+            "samples": 1277,
+            "accuracy_percent": 69.6945967110415
+        },
+        {
+            "snr_db": 10.0,
+            "samples": 1347,
+            "accuracy_percent": 86.63697104677061
+        },
+        {
+            "snr_db": 15.0,
+            "samples": 1369,
+            "accuracy_percent": 88.02045288531775
+        },
+        {
+            "snr_db": 20.0,
+            "samples": 1308,
+            "accuracy_percent": 89.60244648318043
+        }
+    ],
+    "accuracy_by_channel": [
+        {
+            "channel": "AWGN",
+            "samples": 2668,
+            "accuracy_percent": 72.26386806596702
+        },
+        {
+            "channel": "RAYLEIGH",
+            "samples": 2668,
+            "accuracy_percent": 70.05247376311844
+        },
+        {
+            "channel": "RICIAN",
+            "samples": 2664,
+            "accuracy_percent": 68.88138138138137
+        }
+    ],
+    "accuracy_by_snr_channel": [
+        {
+            "channel": "AWGN",
+            "snr_db": -5.0,
+            "samples": 455,
+            "accuracy_percent": 37.362637362637365
+        },
+        {
+            "channel": "AWGN",
+            "snr_db": 0.0,
+            "samples": 451,
+            "accuracy_percent": 52.77161862527716
+        },
+        {
+            "channel": "AWGN",
+            "snr_db": 5.0,
+            "samples": 417,
+            "accuracy_percent": 76.2589928057554
+        },
+        {
+            "channel": "AWGN",
+            "snr_db": 10.0,
+            "samples": 425,
+            "accuracy_percent": 88.0
+        },
+        {
+            "channel": "AWGN",
+            "snr_db": 15.0,
+            "samples": 472,
+            "accuracy_percent": 88.98305084745762
+        },
+        {
+            "channel": "AWGN",
+            "snr_db": 20.0,
+            "samples": 448,
+            "accuracy_percent": 91.07142857142857
+        },
+        {
+            "channel": "RAYLEIGH",
+            "snr_db": -5.0,
+            "samples": 424,
+            "accuracy_percent": 36.32075471698113
+        },
+        {
+            "channel": "RAYLEIGH",
+            "snr_db": 0.0,
+            "samples": 426,
+            "accuracy_percent": 53.52112676056338
+        },
+        {
+            "channel": "RAYLEIGH",
+            "snr_db": 5.0,
+            "samples": 449,
+            "accuracy_percent": 63.91982182628062
+        },
+        {
+            "channel": "RAYLEIGH",
+            "snr_db": 10.0,
+            "samples": 478,
+            "accuracy_percent": 86.61087866108787
+        },
+        {
+            "channel": "RAYLEIGH",
+            "snr_db": 15.0,
+            "samples": 451,
+            "accuracy_percent": 87.8048780487805
+        },
+        {
+            "channel": "RAYLEIGH",
+            "snr_db": 20.0,
+            "samples": 440,
+            "accuracy_percent": 88.63636363636364
+        },
+        {
+            "channel": "RICIAN",
+            "snr_db": -5.0,
+            "samples": 465,
+            "accuracy_percent": 35.913978494623656
+        },
+        {
+            "channel": "RICIAN",
+            "snr_db": 0.0,
+            "samples": 478,
+            "accuracy_percent": 50.418410041841
+        },
+        {
+            "channel": "RICIAN",
+            "snr_db": 5.0,
+            "samples": 411,
+            "accuracy_percent": 69.34306569343066
+        },
+        {
+            "channel": "RICIAN",
+            "snr_db": 10.0,
+            "samples": 444,
+            "accuracy_percent": 85.36036036036036
+        },
+        {
+            "channel": "RICIAN",
+            "snr_db": 15.0,
+            "samples": 446,
+            "accuracy_percent": 87.21973094170403
+        },
+        {
+            "channel": "RICIAN",
+            "snr_db": 20.0,
+            "samples": 420,
+            "accuracy_percent": 89.04761904761904
+        }
+    ],
+    "no_training_or_fine_tuning_performed": true
+}

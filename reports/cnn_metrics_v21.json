@@ -1,0 +1,221 @@
+{
+    "model": "RFHybridModulationCNN",
+    "model_version": "2.1",
+    "architecture": "1D CNN + statistical feature fusion",
+    "classes": [
+        "BPSK",
+        "QPSK",
+        "8PSK",
+        "16QAM"
+    ],
+    "test_samples": 1200,
+    "test_accuracy": 0.7083333333333334,
+    "test_accuracy_percent": 70.83333333333334,
+    "test_balanced_accuracy": 0.7078269601605882,
+    "test_balanced_accuracy_percent": 70.78269601605882,
+    "test_macro_f1": 0.7026781306145417,
+    "best_epoch": 11,
+    "best_validation_loss": 0.632260509332021,
+    "training_seconds": 25.6622244999744,
+    "trainable_parameters": 55396,
+    "mean_maximum_softmax_score": 0.7212793231010437,
+    "classification_report": {
+        "BPSK": {
+            "precision": 0.8067226890756303,
+            "recall": 0.9536423841059603,
+            "f1-score": 0.874051593323217,
+            "support": 302.0
+        },
+        "QPSK": {
+            "precision": 0.6877470355731226,
+            "recall": 0.5819397993311036,
+            "f1-score": 0.6304347826086957,
+            "support": 299.0
+        },
+        "8PSK": {
+            "precision": 0.6172839506172839,
+            "recall": 0.6711409395973155,
+            "f1-score": 0.6430868167202572,
+            "support": 298.0
+        },
+        "16QAM": {
+            "precision": 0.706766917293233,
+            "recall": 0.6245847176079734,
+            "f1-score": 0.6631393298059964,
+            "support": 301.0
+        },
+        "accuracy": 0.7083333333333334,
+        "macro avg": {
+            "precision": 0.7046301481398174,
+            "recall": 0.7078269601605882,
+            "f1-score": 0.7026781306145417,
+            "support": 1200.0
+        },
+        "weighted avg": {
+            "precision": 0.7049617292720147,
+            "recall": 0.7083333333333334,
+            "f1-score": 0.7030903256982111,
+            "support": 1200.0
+        }
+    },
+    "accuracy_by_snr": [
+        {
+            "snr_db": -5.0,
+            "samples": 205,
+            "accuracy_percent": 39.51219512195122
+        },
+        {
+            "snr_db": 0.0,
+            "samples": 204,
+            "accuracy_percent": 50.0
+        },
+        {
+            "snr_db": 5.0,
+            "samples": 202,
+            "accuracy_percent": 71.28712871287128
+        },
+        {
+            "snr_db": 10.0,
+            "samples": 196,
+            "accuracy_percent": 89.28571428571429
+        },
+        {
+            "snr_db": 15.0,
+            "samples": 207,
+            "accuracy_percent": 89.85507246376811
+        },
+        {
+            "snr_db": 20.0,
+            "samples": 186,
+            "accuracy_percent": 87.09677419354838
+        }
+    ],
+    "accuracy_by_channel": [
+        {
+            "channel": "AWGN",
+            "samples": 400,
+            "accuracy_percent": 71.25
+        },
+        {
+            "channel": "RAYLEIGH",
+            "samples": 400,
+            "accuracy_percent": 72.75
+        },
+        {
+            "channel": "RICIAN",
+            "samples": 400,
+            "accuracy_percent": 68.5
+        }
+    ],
+    "accuracy_by_snr_channel": [
+        {
+            "snr_db": -5.0,
+            "channel": "AWGN",
+            "samples": 71,
+            "accuracy_percent": 42.25352112676056
+        },
+        {
+            "snr_db": -5.0,
+            "channel": "RAYLEIGH",
+            "samples": 65,
+            "accuracy_percent": 44.61538461538462
+        },
+        {
+            "snr_db": -5.0,
+            "channel": "RICIAN",
+            "samples": 69,
+            "accuracy_percent": 31.88405797101449
+        },
+        {
+            "snr_db": 0.0,
+            "channel": "AWGN",
+            "samples": 66,
+            "accuracy_percent": 50.0
+        },
+        {
+            "snr_db": 0.0,
+            "channel": "RAYLEIGH",
+            "samples": 69,
+            "accuracy_percent": 55.072463768115945
+        },
+        {
+            "snr_db": 0.0,
+            "channel": "RICIAN",
+            "samples": 69,
+            "accuracy_percent": 44.927536231884055
+        },
+        {
+            "snr_db": 5.0,
+            "channel": "AWGN",
+            "samples": 66,
+            "accuracy_percent": 69.6969696969697
+        },
+        {
+            "snr_db": 5.0,
+            "channel": "RAYLEIGH",
+            "samples": 70,
+            "accuracy_percent": 70.0
+        },
+        {
+            "snr_db": 5.0,
+            "channel": "RICIAN",
+            "samples": 66,
+            "accuracy_percent": 74.24242424242425
+        },
+        {
+            "snr_db": 10.0,
+            "channel": "AWGN",
+            "samples": 66,
+            "accuracy_percent": 86.36363636363636
+        },
+        {
+            "snr_db": 10.0,
+            "channel": "RAYLEIGH",
+            "samples": 62,
+            "accuracy_percent": 88.70967741935483
+        },
+        {
+            "snr_db": 10.0,
+            "channel": "RICIAN",
+            "samples": 68,
+            "accuracy_percent": 92.64705882352942
+        },
+        {
+            "snr_db": 15.0,
+            "channel": "AWGN",
+            "samples": 70,
+            "accuracy_percent": 90.0
+        },
+        {
+            "snr_db": 15.0,
+            "channel": "RAYLEIGH",
+            "samples": 71,
+            "accuracy_percent": 91.54929577464789
+        },
+        {
+            "snr_db": 15.0,
+            "channel": "RICIAN",
+            "samples": 66,
+            "accuracy_percent": 87.87878787878788
+        },
+        {
+            "snr_db": 20.0,
+            "channel": "AWGN",
+            "samples": 61,
+            "accuracy_percent": 91.80327868852459
+        },
+        {
+            "snr_db": 20.0,
+            "channel": "RAYLEIGH",
+            "samples": 63,
+            "accuracy_percent": 87.3015873015873
+        },
+        {
+            "snr_db": 20.0,
+            "channel": "RICIAN",
+            "samples": 62,
+            "accuracy_percent": 82.25806451612904
+        }
+    ],
+    "test_split_evaluated_after_model_selection": true
+}

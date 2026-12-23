@@ -1,0 +1,289 @@
+{
+    "dataset": {
+        "file": "rf_modulation_independent_eval_v21.npz",
+        "sha256": "c42e7875ad7509c5698e6bdb511cbafcaf15968501001c639dccb9fadd537cda",
+        "random_seed": 20261224,
+        "samples": 8000,
+        "classes": [
+            "BPSK",
+            "QPSK",
+            "8PSK",
+            "16QAM"
+        ],
+        "shape": [
+            8000,
+            2,
+            256
+        ]
+    },
+    "models": {
+        "SVM V2": {
+            "accuracy": 0.625125,
+            "accuracy_percent": 62.5125,
+            "balanced_accuracy": 0.625125,
+            "balanced_accuracy_percent": 62.5125,
+            "macro_f1": 0.6280042676915204,
+            "classification_report": {
+                "BPSK": {
+                    "precision": 0.8783036263060848,
+                    "recall": 0.7145,
+                    "f1-score": 0.7879790460435622,
+                    "support": 2000.0
+                },
+                "QPSK": {
+                    "precision": 0.7109375,
+                    "recall": 0.455,
+                    "f1-score": 0.5548780487804879,
+                    "support": 2000.0
+                },
+                "8PSK": {
+                    "precision": 0.5506445672191529,
+                    "recall": 0.598,
+                    "f1-score": 0.573346116970278,
+                    "support": 2000.0
+                },
+                "16QAM": {
+                    "precision": 0.5018829168093119,
+                    "recall": 0.733,
+                    "f1-score": 0.5958138589717538,
+                    "support": 2000.0
+                },
+                "accuracy": 0.625125,
+                "macro avg": {
+                    "precision": 0.6604421525836374,
+                    "recall": 0.625125,
+                    "f1-score": 0.6280042676915204,
+                    "support": 8000.0
+                },
+                "weighted avg": {
+                    "precision": 0.6604421525836374,
+                    "recall": 0.625125,
+                    "f1-score": 0.6280042676915204,
+                    "support": 8000.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    1429,
+                    99,
+                    185,
+                    287
+                ],
+                [
+                    69,
+                    910,
+                    461,
+                    560
+                ],
+                [
+                    62,
+                    134,
+                    1196,
+                    608
+                ],
+                [
+                    67,
+                    137,
+                    330,
+                    1466
+                ]
+            ],
+            "prediction_distribution": {
+                "BPSK": 1627,
+                "QPSK": 1280,
+                "8PSK": 2172,
+                "16QAM": 2921
+            },
+            "checkpoint_sha256": "81cd4bcac4de15ed4358d2c17b763f4de9b0427f6d300d0f088dc294623a6c85"
+        },
+        "CNN V2": {
+            "accuracy": 0.54175,
+            "accuracy_percent": 54.175,
+            "balanced_accuracy": 0.54175,
+            "balanced_accuracy_percent": 54.175,
+            "macro_f1": 0.4822652551064709,
+            "classification_report": {
+                "BPSK": {
+                    "precision": 0.9366891541255838,
+                    "recall": 0.9025,
+                    "f1-score": 0.9192768016297428,
+                    "support": 2000.0
+                },
+                "QPSK": {
+                    "precision": 0.29850746268656714,
+                    "recall": 0.01,
+                    "f1-score": 0.019351717464925013,
+                    "support": 2000.0
+                },
+                "8PSK": {
+                    "precision": 0.36128236744759556,
+                    "recall": 0.879,
+                    "f1-score": 0.5120885522866298,
+                    "support": 2000.0
+                },
+                "16QAM": {
+                    "precision": 0.6587719298245615,
+                    "recall": 0.3755,
+                    "f1-score": 0.478343949044586,
+                    "support": 2000.0
+                },
+                "accuracy": 0.54175,
+                "macro avg": {
+                    "precision": 0.563812728521077,
+                    "recall": 0.5417500000000001,
+                    "f1-score": 0.4822652551064709,
+                    "support": 8000.0
+                },
+                "weighted avg": {
+                    "precision": 0.563812728521077,
+                    "recall": 0.54175,
+                    "f1-score": 0.4822652551064709,
+                    "support": 8000.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    1805,
+                    16,
+                    150,
+                    29
+                ],
+                [
+                    41,
+                    20,
+                    1760,
+                    179
+                ],
+                [
+                    44,
+                    17,
+                    1758,
+                    181
+                ],
+                [
+                    37,
+                    14,
+                    1198,
+                    751
+                ]
+            ],
+            "prediction_distribution": {
+                "BPSK": 1927,
+                "QPSK": 67,
+                "8PSK": 4866,
+                "16QAM": 1140
+            },
+            "checkpoint_sha256": "0f1454c438f53b30106fc1699069c3675f48dade07062c46158921b3aadf3591"
+        },
+        "Hybrid CNN V2.1": {
+            "accuracy": 0.704,
+            "accuracy_percent": 70.39999999999999,
+            "balanced_accuracy": 0.704,
+            "balanced_accuracy_percent": 70.39999999999999,
+            "macro_f1": 0.6992539751327503,
+            "classification_report": {
+                "BPSK": {
+                    "precision": 0.8124731182795699,
+                    "recall": 0.9445,
+                    "f1-score": 0.8735260115606936,
+                    "support": 2000.0
+                },
+                "QPSK": {
+                    "precision": 0.6470264317180616,
+                    "recall": 0.5875,
+                    "f1-score": 0.6158280922431866,
+                    "support": 2000.0
+                },
+                "8PSK": {
+                    "precision": 0.628948609146629,
+                    "recall": 0.667,
+                    "f1-score": 0.647415675806843,
+                    "support": 2000.0
+                },
+                "16QAM": {
+                    "precision": 0.7100115074798619,
+                    "recall": 0.617,
+                    "f1-score": 0.6602461209202782,
+                    "support": 2000.0
+                },
+                "accuracy": 0.704,
+                "macro avg": {
+                    "precision": 0.6996149166560306,
+                    "recall": 0.704,
+                    "f1-score": 0.6992539751327503,
+                    "support": 8000.0
+                },
+                "weighted avg": {
+                    "precision": 0.6996149166560307,
+                    "recall": 0.704,
+                    "f1-score": 0.6992539751327503,
+                    "support": 8000.0
+                }
+            },
+            "confusion_matrix": [
+                [
+                    1889,
+                    50,
+                    14,
+                    47
+                ],
+                [
+                    154,
+                    1175,
+                    461,
+                    210
+                ],
+                [
+                    136,
+                    283,
+                    1334,
+                    247
+                ],
+                [
+                    146,
+                    308,
+                    312,
+                    1234
+                ]
+            ],
+            "prediction_distribution": {
+                "BPSK": 2325,
+                "QPSK": 1816,
+                "8PSK": 2121,
+                "16QAM": 1738
+            },
+            "checkpoint_sha256": "6f35d2861d1b778fdd66a2611b6cdfa2594603fbf59353b0bd7d246bd762209a"
+        }
+    },
+    "interpretation_note": "All three frozen models were evaluated on identical independently generated synthetic examples using their original model-specific preprocessing. The dataset uses the same signal generator and impairment distributions, so this is independent random realization testing, not external-domain or SDR validation.",
+    "summary": [
+        {
+            "model": "SVM V2",
+            "samples": 8000,
+            "accuracy_percent": 62.5125,
+            "balanced_accuracy_percent": 62.5125,
+            "macro_f1": 0.6280042676915204
+        },
+        {
+            "model": "CNN V2",
+            "samples": 8000,
+            "accuracy_percent": 54.175,
+            "balanced_accuracy_percent": 54.175,
+            "macro_f1": 0.4822652551064709
+        },
+        {
+            "model": "Hybrid CNN V2.1",
+            "samples": 8000,
+            "accuracy_percent": 70.39999999999999,
+            "balanced_accuracy_percent": 70.39999999999999,
+            "macro_f1": 0.6992539751327503
+        }
+    ],
+    "hashes": {
+        "evaluation_dataset": "c42e7875ad7509c5698e6bdb511cbafcaf15968501001c639dccb9fadd537cda",
+        "svm_v2_bundle": "81cd4bcac4de15ed4358d2c17b763f4de9b0427f6d300d0f088dc294623a6c85",
+        "cnn_v2_checkpoint": "0f1454c438f53b30106fc1699069c3675f48dade07062c46158921b3aadf3591",
+        "cnn_v21_checkpoint": "6f35d2861d1b778fdd66a2611b6cdfa2594603fbf59353b0bd7d246bd762209a",
+        "cnn_v21_scaler": "f8085b2c32a3ea046d1839fb9a60b8e0f984ca8a5b61a531047a8a7ef73fe440"
+    }
+}

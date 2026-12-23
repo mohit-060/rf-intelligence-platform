@@ -1,0 +1,24 @@
+{
+    "model": "RFModulationCNN",
+    "model_version": "2.0",
+    "architecture": "1D CNN",
+    "classes": [
+        "BPSK",
+        "QPSK",
+        "8PSK",
+        "16QAM"
+    ],
+    "input_channels": 2,
+    "sequence_length": 256,
+    "parameter_count": 36452,
+    "best_epoch": 15,
+    "device": "cpu",
+    "dataset_file": "rf_modulation_robust_v2.npz",
+    "dataset_sha256": "35a6450af8c997175e55a68735cef832e352023be599503b671f9e07ca8e0ac9",
+    "split_file": "v2_split_indices.npz",
+    "random_seed": 42,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "maximum_epochs": 30,
+    "early_stopping_patience": 6
+}

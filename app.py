@@ -12,7 +12,7 @@ Modules:
 6. Analysis Reports
 7. System Information
 """
-
+from sklearn.metrics import classification_report, confusion_matrix
 import json
 import sys
 import platform
@@ -676,11 +676,12 @@ elif page == "Signal Lab":
 # PAGE 3: AI CLASSIFICATION
 # =================================================
 
+
 elif page == "AI Classification":
 
     render_page_title(
         "AI Modulation Classification",
-        "Identify digital modulation using trained SVM and CNN models.",
+        "Identify digital modulation using five trained model configurations.",
     )
 
     result = st.session_state.get("rf_analysis")
@@ -688,38 +689,38 @@ elif page == "AI Classification":
     if result is None:
 
         st.warning(
-            "No signal is available. First generate a signal "
-            "in the Signal Lab."
+            "No signal is available. First generate a signal in the Signal Lab."
         )
 
     else:
 
         st.subheader("Input Signal")
 
-        st.write(
-            f'Available signal: {result["modulation"]}'
-        )
-
-        st.write(
-            f'SNR setting: {result["target_snr"]} dB'
-        )
+        st.write(f'Available signal: {result["modulation"]}')
+        st.write(f'SNR setting: {result["target_snr"]} dB')
 
         st.info(
-            "The classifier receives only 256 complex I/Q "
-            "symbol samples. The known simulation label is "
-            "used afterward for evaluation, not as model input."
+            "The classifier receives only 256 complex I/Q symbol samples. "
+            "The known simulation label is used only afterward for evaluation."
         )
+
+        model_options = [
+            "SVM V1",
+            "CNN V1",
+            "SVM V2",
+            "CNN V2",
+            "Hybrid CNN V2.1",
+        ]
 
         model_choice = st.selectbox(
             "Select AI Classification Model",
-            [
-                "SVM",
-                "CNN",
-            ],
+            model_options,
+            index=4,
+            key="classification_model_choice",
         )
 
         if st.button(
-            "🧠 Run AI Classification",
+            "Run AI Classification",
             use_container_width=True,
         ):
 
@@ -727,16 +728,13 @@ elif page == "AI Classification":
 
                 with st.spinner("Running AI inference..."):
 
-                    # Recover symbol-rate samples.
                     symbol_samples = result["noisy_signal"][
                         ::result["samples_per_symbol"]
                     ]
 
-                    # Classifier requires exactly 256 samples.
                     iq_input = symbol_samples[:256]
 
                     if len(iq_input) != 256:
-
                         raise ValueError(
                             "At least 256 symbol samples are required."
                         )
@@ -751,6 +749,7 @@ elif page == "AI Classification":
                     )
 
                     prediction["target_snr"] = result["target_snr"]
+                    prediction["model_choice"] = model_choice
 
                     st.session_state["last_ai_result"] = prediction
 
@@ -758,29 +757,29 @@ elif page == "AI Classification":
 
             except Exception as error:
 
-                st.error(
-                    f"AI classification failed: {error}"
-                )
+                st.error(f"AI classification failed: {error}")
 
-        # -----------------------------------------
-        # DISPLAY PREDICTION
-        # -----------------------------------------
+        # Display only results belonging to the currently selected model.
+        stored_prediction = st.session_state.get("last_ai_result")
 
-        prediction = st.session_state.get("last_ai_result")
+        prediction = None
+
+        if (
+            stored_prediction is not None
+            and stored_prediction.get("model_choice") == model_choice
+        ):
+            prediction = stored_prediction
 
         if prediction is not None:
 
             st.divider()
-
             st.subheader("Classification Result")
 
             predicted = prediction["predicted_modulation"]
-
             ground_truth = prediction["ground_truth"]
 
             is_correct = (
-                normalize_modulation(predicted)
-                == ground_truth
+                normalize_modulation(predicted) == ground_truth
             )
 
             c1, c2, c3 = st.columns(3)
@@ -798,9 +797,7 @@ elif page == "AI Classification":
                 )
 
             with c3:
-                highest_score = max(
-                    prediction["scores"].values()
-                )
+                highest_score = max(prediction["scores"].values())
 
                 st.metric(
                     "Highest Normalized Score",
@@ -808,13 +805,10 @@ elif page == "AI Classification":
                 )
 
             if is_correct:
-
                 st.success(
                     "Prediction matches the known simulated modulation."
                 )
-
             else:
-
                 st.warning(
                     "Prediction differs from the known simulated modulation."
                 )
@@ -826,18 +820,13 @@ elif page == "AI Classification":
 
             st.subheader("Model Scores")
 
-            score_frame = pd.DataFrame(
-                [
-                    {
-                        "Modulation": display_modulation(name),
-                        "Score (%)": value,
-                    }
-                    for name, value in prediction["scores"].items()
-                ]
-            ).sort_values(
-                "Score (%)",
-                ascending=False,
-            )
+            score_frame = pd.DataFrame([
+                {
+                    "Modulation": display_modulation(name),
+                    "Score (%)": value,
+                }
+                for name, value in prediction["scores"].items()
+            ]).sort_values("Score (%)", ascending=False)
 
             st.bar_chart(
                 score_frame.set_index("Modulation")
@@ -848,148 +837,319 @@ elif page == "AI Classification":
                 use_container_width=True,
             )
 
-            st.caption(
-                prediction["score_description"]
-            )
+            st.caption(prediction["score_description"])
 
             st.caption(
-                "This is one simulated-signal prediction. "
-                "It must not be interpreted as the model's "
-                "overall classification accuracy."
+                "These are individual model scores, not calibrated "
+                "probabilities or overall model accuracy."
             )
-
 
 # =================================================
 # PAGE 4: MODEL COMPARISON
 # =================================================
 
+
 elif page == "Model Comparison":
 
     render_page_title(
-        "SVM vs CNN Model Comparison",
-        "Compare the experimental performance of both trained classifiers.",
+        "Independent Model Comparison",
+        "Comparison of SVM V2, CNN V2 and Hybrid CNN V2.1 "
+        "on 8,000 independently generated synthetic signals.",
     )
 
-    if svm_metrics is None or cnn_metrics is None:
+    SUMMARY_PATH = REPORTS / "independent_model_comparison_v21.csv"
+    SNR_PATH = REPORTS / "independent_model_comparison_v21_by_snr.csv"
+    CHANNEL_PATH = REPORTS / "independent_model_comparison_v21_by_channel.csv"
+    PREDICTIONS_PATH = REPORTS / "independent_model_comparison_v21_predictions.csv"
+    STATS_PATH = REPORTS / "statistical_comparison_v21_pairwise.csv"
+
+    MODEL_COLUMNS = {
+        "SVM V2": "predicted_svm_v2",
+        "CNN V2": "predicted_cnn_v2",
+        "Hybrid CNN V2.1": "predicted_hybrid_cnn_v21",
+    }
+
+    CLASSES = ["BPSK", "QPSK", "8PSK", "16QAM"]
+
+    required_files = [
+        SUMMARY_PATH,
+        SNR_PATH,
+        CHANNEL_PATH,
+        PREDICTIONS_PATH,
+    ]
+
+    if not all(path.exists() for path in required_files):
 
         st.warning(
-            "Model metrics are missing. Train both models first."
+            "Independent evaluation reports are missing. "
+            "Run compare_models_independent_v21.py first."
         )
 
     else:
 
-        svm_accuracy = svm_metrics["test_accuracy"] * 100
+        summary = pd.read_csv(SUMMARY_PATH)
+        snr_data = pd.read_csv(SNR_PATH)
+        channel_data = pd.read_csv(CHANNEL_PATH)
+        prediction_data = pd.read_csv(PREDICTIONS_PATH)
 
-        cnn_accuracy = cnn_metrics["test_accuracy"] * 100
+        required_columns = [
+            "model",
+            "accuracy_percent",
+            "balanced_accuracy_percent",
+            "macro_f1",
+        ]
 
-        c1, c2, c3 = st.columns(3)
+        if not set(required_columns).issubset(summary.columns):
+            st.error("Model comparison summary has an unexpected format.")
 
-        with c1:
-            st.metric(
-                "SVM Accuracy",
-                f"{svm_accuracy:.2f}%",
+        elif not all(
+            column in prediction_data.columns
+            for column in MODEL_COLUMNS.values()
+        ):
+
+            st.error("Prediction report is missing model prediction columns.")
+
+        else:
+
+            st.subheader("Evaluation Configuration")
+
+            c1, c2, c3 = st.columns(3)
+
+            c1.metric("Evaluation Samples", f"{len(prediction_data):,}")
+            c2.metric("Modulation Classes", "4")
+            c3.metric("Independent Seed", "20261224")
+
+            st.divider()
+
+            # -------------------------------------------------
+            # OVERALL PERFORMANCE
+            # -------------------------------------------------
+
+            st.subheader("Overall Model Performance")
+
+            summary = summary.sort_values(
+                "accuracy_percent",
+                ascending=False,
             )
-
-        with c2:
-            st.metric(
-                "CNN Accuracy",
-                f"{cnn_accuracy:.2f}%",
-            )
-
-        with c3:
-            st.metric(
-                "SVM Advantage",
-                f"{svm_accuracy - cnn_accuracy:.2f} pp",
-            )
-
-        st.divider()
-
-        st.subheader("Overall Performance")
-
-        summary_path = REPORTS / "model_comparison_summary.csv"
-
-        if summary_path.exists():
-
-            summary = pd.read_csv(summary_path)
 
             st.dataframe(
                 summary,
                 use_container_width=True,
+                hide_index=True,
             )
 
-        st.subheader("Accuracy versus SNR")
-
-        snr_path = REPORTS / "model_comparison_by_snr.csv"
-
-        if snr_path.exists():
-
-            snr_data = pd.read_csv(snr_path)
-
-            chart = snr_data.set_index("SNR_dB")[
-                [
-                    "SVM_Accuracy_Percent",
-                    "CNN_Accuracy_Percent",
-                ]
+            hybrid_row = summary[
+                summary["model"] == "Hybrid CNN V2.1"
             ]
 
-            chart.columns = ["SVM", "CNN"]
+            svm_row = summary[
+                summary["model"] == "SVM V2"
+            ]
 
-            st.line_chart(chart)
+            cnn_row = summary[
+                summary["model"] == "CNN V2"
+            ]
+
+            if not hybrid_row.empty:
+
+                hybrid_accuracy = float(
+                    hybrid_row.iloc[0]["accuracy_percent"]
+                )
+
+                c1, c2, c3 = st.columns(3)
+
+                c1.metric(
+                    "Hybrid CNN V2.1 Accuracy",
+                    f"{hybrid_accuracy:.2f}%",
+                )
+
+                if not svm_row.empty:
+                    c2.metric(
+                        "Advantage over SVM V2",
+                        f"+{hybrid_accuracy - float(svm_row.iloc[0]['accuracy_percent']):.2f} pp",
+                    )
+
+                if not cnn_row.empty:
+                    c3.metric(
+                        "Advantage over CNN V2",
+                        f"+{hybrid_accuracy - float(cnn_row.iloc[0]['accuracy_percent']):.2f} pp",
+                    )
+
+            st.bar_chart(
+                summary.set_index("model")[["accuracy_percent"]]
+            )
+
+            st.divider()
+
+            # -------------------------------------------------
+            # SNR PERFORMANCE
+            # -------------------------------------------------
+
+            st.subheader("Accuracy versus SNR")
+
+            snr_pivot = snr_data.pivot(
+                index="snr_db",
+                columns="model",
+                values="accuracy_percent",
+            )
+
+            st.line_chart(snr_pivot)
 
             st.dataframe(
                 snr_data,
                 use_container_width=True,
+                hide_index=True,
             )
 
-        st.subheader("Class-wise F1-score")
+            st.divider()
 
-        class_path = REPORTS / "model_comparison_by_class.csv"
+            # -------------------------------------------------
+            # CHANNEL PERFORMANCE
+            # -------------------------------------------------
 
-        if class_path.exists():
+            st.subheader("Accuracy by Channel")
 
-            class_data = pd.read_csv(class_path)
-
-            pivot = class_data.pivot(
-                index="Modulation",
-                columns="Model",
-                values="F1_Score",
+            channel_pivot = channel_data.pivot(
+                index="channel",
+                columns="model",
+                values="accuracy_percent",
             )
 
-            st.bar_chart(pivot)
+            st.bar_chart(channel_pivot)
 
             st.dataframe(
-                class_data,
+                channel_data,
                 use_container_width=True,
+                hide_index=True,
             )
 
-        st.subheader("Confusion Matrices")
+            st.divider()
 
-        c1, c2 = st.columns(2)
+            # -------------------------------------------------
+            # CLASS-WISE PERFORMANCE
+            # -------------------------------------------------
 
-        with c1:
+            st.subheader("Class-wise Classification Performance")
 
-            path = FIGURES / "svm_confusion_matrix.png"
+            class_rows = []
 
-            if path.exists():
+            for model_name, prediction_column in MODEL_COLUMNS.items():
 
-                st.image(
-                    str(path),
-                    caption="SVM Confusion Matrix",
-                    use_container_width=True,
+                report = classification_report(
+                    prediction_data["actual"],
+                    prediction_data[prediction_column],
+                    labels=CLASSES,
+                    output_dict=True,
+                    zero_division=0,
                 )
 
-        with c2:
+                for class_name in CLASSES:
 
-            path = FIGURES / "cnn_confusion_matrix.png"
+                    class_rows.append({
+                        "Model": model_name,
+                        "Modulation": class_name,
+                        "Precision": report[class_name]["precision"],
+                        "Recall": report[class_name]["recall"],
+                        "F1 Score": report[class_name]["f1-score"],
+                        "Support": report[class_name]["support"],
+                    })
 
-            if path.exists():
+            class_frame = pd.DataFrame(class_rows)
 
-                st.image(
-                    str(path),
-                    caption="CNN Confusion Matrix",
+            selected_metric = st.selectbox(
+                "Select classification metric",
+                ["F1 Score", "Recall", "Precision"],
+                key="comparison_class_metric",
+            )
+
+            class_pivot = class_frame.pivot(
+                index="Modulation",
+                columns="Model",
+                values=selected_metric,
+            )
+
+            st.bar_chart(class_pivot)
+
+            st.dataframe(
+                class_frame,
+                use_container_width=True,
+                hide_index=True,
+            )
+
+            st.divider()
+
+            # -------------------------------------------------
+            # CONFUSION MATRICES
+            # -------------------------------------------------
+
+            st.subheader("Confusion Matrices")
+
+            tabs = st.tabs(list(MODEL_COLUMNS.keys()))
+
+            for tab, (model_name, prediction_column) in zip(
+                tabs,
+                MODEL_COLUMNS.items(),
+            ):
+
+                with tab:
+
+                    matrix = confusion_matrix(
+                        prediction_data["actual"],
+                        prediction_data[prediction_column],
+                        labels=CLASSES,
+                    )
+
+                    matrix_frame = pd.DataFrame(
+                        matrix,
+                        index=CLASSES,
+                        columns=CLASSES,
+                    )
+
+                    matrix_frame.index.name = "Actual"
+
+                    st.dataframe(
+                        matrix_frame,
+                        use_container_width=True,
+                    )
+
+            st.divider()
+
+            # -------------------------------------------------
+            # STATISTICAL SIGNIFICANCE
+            # -------------------------------------------------
+
+            st.subheader("Statistical Significance")
+
+            if STATS_PATH.exists():
+
+                stats = pd.read_csv(STATS_PATH)
+
+                st.dataframe(
+                    stats,
                     use_container_width=True,
+                    hide_index=True,
                 )
 
+                st.caption(
+                    "Paired exact McNemar tests with Holm correction "
+                    "and paired-bootstrap confidence intervals. "
+                    "The reported p-values are not measures of practical importance."
+                )
+
+            else:
+
+                st.info(
+                    "Statistical comparison report is not available yet."
+                )
+
+            st.divider()
+
+            st.info(
+                "All three models were evaluated on identical, "
+                "independently generated synthetic signals. "
+                "This validates generalization to new realizations "
+                "within the same simulation environment, not real-world SDR performance."
+            )
 
 # =================================================
 # PAGE 5: PERFORMANCE ANALYSIS
@@ -1064,6 +1224,68 @@ elif page == "Performance Analysis":
             use_container_width=True,
         )
 
+
+    # -------------------------------------------------
+    # HYBRID CNN V2.1 TRAINING ANALYSIS
+    # -------------------------------------------------
+
+    hybrid_history_path = (
+        REPORTS / "cnn_training_history_v21.csv"
+    )
+
+    if hybrid_history_path.exists():
+
+        hybrid_history = pd.read_csv(
+            hybrid_history_path
+        )
+
+        st.divider()
+        st.subheader("Hybrid CNN V2.1 Training Analysis")
+
+        loss_columns = [
+            "train_loss",
+            "validation_loss",
+        ]
+
+        if set(loss_columns).issubset(hybrid_history.columns):
+
+            st.write("Training and validation loss")
+
+            st.line_chart(
+                hybrid_history.set_index("epoch")[loss_columns]
+            )
+
+        if "validation_accuracy_percent" in hybrid_history.columns:
+
+            st.write("Validation accuracy")
+
+            st.line_chart(
+                hybrid_history.set_index("epoch")[
+                    ["validation_accuracy_percent"]
+                ]
+            )
+
+    independent_snr_path = (
+        REPORTS / "independent_model_comparison_v21_by_snr.csv"
+    )
+
+    if independent_snr_path.exists():
+
+        independent_snr = pd.read_csv(
+            independent_snr_path
+        )
+
+        st.subheader("Independent Evaluation by SNR")
+
+        independent_snr_pivot = independent_snr.pivot(
+            index="snr_db",
+            columns="model",
+            values="accuracy_percent",
+        )
+
+        st.line_chart(independent_snr_pivot)
+
+
     st.info(
         "All experimental figures are generated from saved "
         "held-out test results and training logs."
@@ -1084,6 +1306,27 @@ elif page == "Analysis Reports":
     st.subheader("Research Files")
 
     report_files = [
+        "cnn_metrics_v21.json",
+        "cnn_confusion_matrix_v21.csv",
+        "cnn_training_history_v21.csv",
+        "cnn_accuracy_by_snr_v21.csv",
+        "cnn_accuracy_by_channel_v21.csv",
+        "cnn_accuracy_by_snr_channel_v21.csv",
+        "cnn_v21_independent_eval_metrics.json",
+        "cnn_v21_independent_eval_confusion_matrix.csv",
+        "cnn_v21_independent_eval_accuracy_by_snr.csv",
+        "cnn_v21_independent_eval_accuracy_by_channel.csv",
+        "cnn_v21_independent_eval_predictions.csv",
+        "independent_model_comparison_v21.csv",
+        "independent_model_comparison_v21.json",
+        "independent_model_comparison_v21_by_snr.csv",
+        "independent_model_comparison_v21_by_channel.csv",
+        "independent_model_comparison_v21_by_snr_channel.csv",
+        "independent_model_comparison_v21_predictions.csv",
+        "statistical_comparison_v21.csv",
+        "statistical_comparison_v21_pairwise.csv",
+        "statistical_comparison_v21_by_snr.csv",
+        "statistical_comparison_v21_by_channel.csv",
         "svm_metrics.json",
         "cnn_metrics.json",
         "svm_confusion_matrix.csv",
@@ -1273,6 +1516,14 @@ elif page == "System Information":
         MODELS / "svm_model.joblib",
         MODELS / "cnn_model.pth",
         MODELS / "cnn_metadata.json",
+
+        MODELS / "svm_model_v2.joblib",
+        MODELS / "cnn_model_v2.pth",
+        MODELS / "cnn_metadata_v2.json",
+
+        MODELS / "cnn_model_v21.pth",
+        MODELS / "cnn_v21_feature_scaler.joblib",
+        MODELS / "cnn_metadata_v21.json",
     ]
 
     for path in model_files:

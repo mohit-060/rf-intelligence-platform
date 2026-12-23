@@ -189,7 +189,7 @@ st.sidebar.divider()
 st.sidebar.markdown(
     """
     **PROJECT INFORMATION**
-
+    Name: Mohit Choudhary
     Branch: ET&T
 
     Category: Software + AI/ML

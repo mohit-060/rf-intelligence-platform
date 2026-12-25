@@ -322,7 +322,7 @@ st.divider()
 
 st.header("Core System Modules")
 
-    c1, c2 = st.columns(2)
+c1, c2 = st.columns(2)
 
     with c1:
 

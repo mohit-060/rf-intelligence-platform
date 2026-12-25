@@ -244,42 +244,81 @@ if page == "Home Dashboard":
     # ---------------------------------------------
     # PERFORMANCE CARDS
     # ---------------------------------------------
+# PERFORMANCE CARDS
+# ---------------------------------------------
 
-    col1, col2, col3, col4 = st.columns(4)
+# Original model results
+col1, col2, col3, col4 = st.columns(4)
 
-    svm_accuracy = (
-        svm_metrics["test_accuracy"] * 100
-        if svm_metrics else None
+svm_accuracy = (
+    svm_metrics["test_accuracy"] * 100
+    if svm_metrics else None
+)
+
+cnn_accuracy = (
+    cnn_metrics["test_accuracy"] * 100
+    if cnn_metrics else None
+)
+
+with col1:
+    st.metric(
+        "Modulation Classes",
+        "04",
     )
 
-    cnn_accuracy = (
-        cnn_metrics["test_accuracy"] * 100
-        if cnn_metrics else None
+with col2:
+    st.metric(
+        "Original Training Examples",
+        "4,000",
     )
 
-    with col1:
-        st.metric(
-            "Modulation Classes",
-            "04",
-        )
+with col3:
+    st.metric(
+        "Original SVM Test Accuracy",
+        f"{svm_accuracy:.2f}%" if svm_accuracy is not None else "N/A",
+    )
 
-    with col2:
-        st.metric(
-            "Training Examples",
-            "4,000",
-        )
+with col4:
+    st.metric(
+        "Original CNN Test Accuracy",
+        f"{cnn_accuracy:.2f}%" if cnn_accuracy is not None else "N/A",
+    )
 
-    with col3:
-        st.metric(
-            "SVM Test Accuracy",
-            f"{svm_accuracy:.2f}%" if svm_accuracy is not None else "N/A",
-        )
 
-    with col4:
-        st.metric(
-            "CNN Test Accuracy",
-            f"{cnn_accuracy:.2f}%" if cnn_accuracy is not None else "N/A",
-        )
+# ---------------------------------------------
+# LATEST MODEL PERFORMANCE
+# ---------------------------------------------
+
+st.subheader("Latest Model Performance")
+
+v2_col1, v2_col2, v2_col3 = st.columns(3)
+
+with v2_col1:
+    st.metric(
+        "SVM V2 Accuracy",
+        "62.51%",
+    )
+
+with v2_col2:
+    st.metric(
+        "CNN V2 Accuracy",
+        "54.18%",
+    )
+
+with v2_col3:
+    st.metric(
+        "Hybrid CNN V2.1 Accuracy",
+        "70.40%",
+    )
+
+st.caption(
+    "Latest model results: independent evaluation on 8,000 "
+    "synthetic RF signals using the same evaluation dataset. "
+    "These results represent simulation-based performance, "
+    "not real SDR or hardware validation."
+)
+
+st.divider()
 
     st.divider()
 

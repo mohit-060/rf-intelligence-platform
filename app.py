@@ -205,7 +205,7 @@ st.sidebar.markdown(
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "RF Intelligence"
+    "RF Intelligence Platform"
 )
 
 
@@ -1927,6 +1927,6 @@ elif page == "System Information":
 st.divider()
 
 st.caption(
-    "RF Intelligence Platform | B.Tech ET&T Major Project "
+    "RF Intelligence Platform"
     "| Software-Based RF Signal Simulation and AI Analysis"
 )

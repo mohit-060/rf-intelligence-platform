@@ -220,183 +220,505 @@ if page == "Home Dashboard":
         "AI-Based Digital Modulation Recognition and Signal Quality Analysis",
     )
 
-    st.success(
-        "RF Intelligence system is running successfully."
-    )
+    st.success("RF Intelligence system is running successfully.")
 
     st.header("Project Overview")
-
     st.write(
         """
-        RF Intelligence is a software-based platform for
-        analysing simulated digital communication signals
-        using Digital Signal Processing and Artificial Intelligence.
-
-        The platform generates digital baseband signals,
-        simulates noisy communication channels, analyses
-        signal characteristics and identifies modulation schemes
-        using trained machine learning models.
+        RF Intelligence is a software-based platform for analysing simulated
+        digital communication signals using Digital Signal Processing and
+        Artificial Intelligence. It generates digital baseband signals,
+        models channel impairments, extracts signal characteristics and
+        classifies modulation schemes using trained machine-learning models.
         """
     )
 
     st.divider()
 
-    # ---------------------------------------------
-    # PERFORMANCE CARDS
-    # ---------------------------------------------
+    # -------------------------------------------------
+    # LOAD LATEST INDEPENDENT-EVALUATION REPORTS
+    # -------------------------------------------------
 
-    # Original model results
-    col1, col2, col3, col4 = st.columns(4)
+    SUMMARY_PATH = REPORTS / "independent_model_comparison_v21.csv"
+    SNR_PATH = REPORTS / "independent_model_comparison_v21_by_snr.csv"
+    CHANNEL_PATH = REPORTS / "independent_model_comparison_v21_by_channel.csv"
+    PREDICTIONS_PATH = REPORTS / "independent_model_comparison_v21_predictions.csv"
 
-    svm_accuracy = (
-        svm_metrics["test_accuracy"] * 100
-        if svm_metrics else None
+    # These recorded values are fallbacks for deployments where a report CSV
+    # has not been included. When the report exists, its values take priority.
+    latest_model_metrics = {
+        "SVM V2": {"accuracy": 62.5125, "macro_f1": 0.6280},
+        "CNN V2": {"accuracy": 54.1750, "macro_f1": 0.4823},
+        "Hybrid CNN V2.1": {"accuracy": 70.4000, "macro_f1": 0.6993},
+    }
+
+    summary_loaded = False
+    if SUMMARY_PATH.exists():
+        try:
+            summary_data = pd.read_csv(SUMMARY_PATH)
+            required_summary_columns = {"model", "accuracy_percent", "macro_f1"}
+            if required_summary_columns.issubset(summary_data.columns):
+                for model_name in latest_model_metrics:
+                    model_rows = summary_data[
+                        summary_data["model"].astype(str) == model_name
+                    ]
+                    if not model_rows.empty:
+                        latest_model_metrics[model_name]["accuracy"] = float(
+                            model_rows.iloc[0]["accuracy_percent"]
+                        )
+                        latest_model_metrics[model_name]["macro_f1"] = float(
+                            model_rows.iloc[0]["macro_f1"]
+                        )
+                summary_loaded = True
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            st.warning(f"Could not read the independent model summary: {error}")
+
+    # -------------------------------------------------
+    # TOP-LEVEL PROJECT KPIs
+    # -------------------------------------------------
+
+    st.subheader("Project at a Glance")
+    best_model_name = max(
+        latest_model_metrics,
+        key=lambda name: latest_model_metrics[name]["accuracy"],
     )
+    best_accuracy = latest_model_metrics[best_model_name]["accuracy"]
 
-    cnn_accuracy = (
-        cnn_metrics["test_accuracy"] * 100
-        if cnn_metrics else None
-    )
-
-    with col1:
-        st.metric(
-            "Modulation Classes",
-            "04",
-        )
-
-    with col2:
-        st.metric(
-            "Original Training Examples",
-            "4,000",
-        )
-
-    with col3:
-        st.metric(
-            "Original SVM Test Accuracy",
-            f"{svm_accuracy:.2f}%" if svm_accuracy is not None else "N/A",
-        )
-
-    with col4:
-        st.metric(
-            "Original CNN Test Accuracy",
-            f"{cnn_accuracy:.2f}%" if cnn_accuracy is not None else "N/A",
-        )
-
-
-    # ---------------------------------------------
-    # LATEST MODEL PERFORMANCE
-    # ---------------------------------------------
-
-    st.subheader("Latest Model Performance")
-
-    v2_col1, v2_col2, v2_col3 = st.columns(3)
-
-    with v2_col1:
-        st.metric(
-            "SVM V2 Accuracy",
-            "62.51%",
-        )
-
-    with v2_col2:
-        st.metric(
-            "CNN V2 Accuracy",
-            "54.18%",
-        )
-
-    with v2_col3:
-        st.metric(
-            "Hybrid CNN V2.1 Accuracy",
-            "70.40%",
-        )
+    kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+    with kpi1:
+        st.metric("V2 Development Dataset", "8,000", help="Generated examples used for model development and the shared train/validation/test split.")
+    with kpi2:
+        st.metric("Independent Evaluation", "8,000", help="Separate independently generated signals used for the V2 model comparison.")
+    with kpi3:
+        st.metric("Modulation Classes", "4", help="BPSK, QPSK, 8PSK and 16QAM.")
+    with kpi4:
+        st.metric("Best Independent Accuracy", f"{best_accuracy:.2f}%", help=f"Highest reported accuracy: {best_model_name}.")
 
     st.caption(
-        "Latest model results: independent evaluation on 8,000 "
-        "synthetic RF signals using the same evaluation dataset. "
-        "These results represent simulation-based performance, "
-        "not real SDR or hardware validation."
+        "The 8,000-signal development dataset and the separate 8,000-signal "
+        "independent evaluation dataset are different datasets. All reported "
+        "results are from synthetic simulation, not real SDR captures."
     )
 
     st.divider()
 
-    st.divider()
+    # -------------------------------------------------
+    # LATEST MODEL COMPARISON
+    # -------------------------------------------------
 
+    st.subheader("Latest Model Performance — Independent Evaluation")
+    model_columns = st.columns(3)
+    for column, model_name in zip(model_columns, latest_model_metrics):
+        with column:
+            st.metric(
+                f"{model_name} Accuracy",
+                f"{latest_model_metrics[model_name]['accuracy']:.2f}%",
+            )
+            st.caption(
+                f"Macro F1: {latest_model_metrics[model_name]['macro_f1']:.4f}"
+            )
+
+    model_chart_data = pd.DataFrame(
+        {
+            "Accuracy (%)": {
+                name: values["accuracy"]
+                for name, values in latest_model_metrics.items()
+            }
+        }
+    )
+    st.bar_chart(model_chart_data, y="Accuracy (%)", use_container_width=True)
+
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "Model": name,
+                    "Accuracy (%)": values["accuracy"],
+                    "Macro F1": values["macro_f1"],
+                }
+                for name, values in latest_model_metrics.items()
+            ]
+        ).sort_values("Accuracy (%)", ascending=False),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    if summary_loaded:
+        st.caption("Source: reports/independent_model_comparison_v21.csv")
+    else:
+        st.caption(
+            "Using the recorded independent-evaluation results as fallback values "
+            "because the summary CSV is not available in this deployment."
+        )
+
+    # -------------------------------------------------
+    # ACCURACY VERSUS SNR
+    # -------------------------------------------------
+
+    st.divider()
+    st.subheader("Model Accuracy versus SNR")
+
+    snr_data = None
+    if SNR_PATH.exists():
+        try:
+            candidate_snr = pd.read_csv(SNR_PATH)
+            if {"snr_db", "model", "accuracy_percent"}.issubset(candidate_snr.columns):
+                snr_data = candidate_snr
+        except (OSError, ValueError, KeyError) as error:
+            st.warning(f"Could not read the SNR report: {error}")
+
+    if snr_data is not None and not snr_data.empty:
+        snr_pivot = snr_data.pivot_table(
+            index="snr_db",
+            columns="model",
+            values="accuracy_percent",
+            aggfunc="mean",
+        ).sort_index()
+        st.line_chart(snr_pivot, use_container_width=True)
+        st.dataframe(snr_data, use_container_width=True, hide_index=True)
+        st.caption("Source: reports/independent_model_comparison_v21_by_snr.csv")
+    else:
+        fallback_snr = pd.DataFrame(
+            {"Hybrid CNN V2.1": [36.53, 52.18, 69.69, 86.64, 88.02, 89.60]},
+            index=[-5, 0, 5, 10, 15, 20],
+        )
+        fallback_snr.index.name = "SNR (dB)"
+        st.line_chart(fallback_snr, use_container_width=True)
+        st.caption(
+            "Fallback data: Hybrid CNN V2.1 independent-evaluation accuracy. "
+            "Add the SNR report CSV to display all three models dynamically."
+        )
+
+    st.info(
+        "The Hybrid CNN V2.1 accuracy increases substantially as SNR improves. "
+        "At low SNR, classification remains challenging."
+    )
+
+    # -------------------------------------------------
+    # CHANNEL ROBUSTNESS
+    # -------------------------------------------------
+
+    st.divider()
+    st.subheader("Performance across Simulated Channels")
+
+    channel_data = None
+    if CHANNEL_PATH.exists():
+        try:
+            candidate_channel = pd.read_csv(CHANNEL_PATH)
+            if {"channel", "model", "accuracy_percent"}.issubset(candidate_channel.columns):
+                channel_data = candidate_channel
+        except (OSError, ValueError, KeyError) as error:
+            st.warning(f"Could not read the channel report: {error}")
+
+    if channel_data is not None and not channel_data.empty:
+        channel_pivot = channel_data.pivot_table(
+            index="channel",
+            columns="model",
+            values="accuracy_percent",
+            aggfunc="mean",
+        )
+        st.bar_chart(channel_pivot, use_container_width=True)
+        st.dataframe(channel_data, use_container_width=True, hide_index=True)
+        st.caption("Source: reports/independent_model_comparison_v21_by_channel.csv")
+    else:
+        fallback_channels = pd.DataFrame(
+            {"Hybrid CNN V2.1 Accuracy (%)": [72.26, 70.05, 68.88]},
+            index=["AWGN", "Rayleigh", "Rician"],
+        )
+        st.bar_chart(fallback_channels, use_container_width=True)
+        st.caption(
+            "Fallback values: Hybrid CNN V2.1 independent-evaluation accuracy "
+            "for AWGN, Rayleigh and Rician simulation channels."
+        )
+
+    # -------------------------------------------------
+    # CLASS-WISE PERFORMANCE AND CONFUSION MATRIX
+    # -------------------------------------------------
+
+    st.divider()
+    st.subheader("Class-wise Classification Performance")
+
+    class_names = ["BPSK", "QPSK", "8PSK", "16QAM"]
+    model_prediction_columns = {
+        "SVM V2": "predicted_svm_v2",
+        "CNN V2": "predicted_cnn_v2",
+        "Hybrid CNN V2.1": "predicted_hybrid_cnn_v21",
+    }
+
+    prediction_data = None
+    if PREDICTIONS_PATH.exists():
+        try:
+            candidate_predictions = pd.read_csv(PREDICTIONS_PATH)
+            required_prediction_columns = {"actual", *model_prediction_columns.values()}
+            if required_prediction_columns.issubset(candidate_predictions.columns):
+                prediction_data = candidate_predictions
+        except (OSError, ValueError, KeyError) as error:
+            st.warning(f"Could not read the independent prediction report: {error}")
+
+    if prediction_data is not None and not prediction_data.empty:
+        class_rows = []
+        for model_name, prediction_column in model_prediction_columns.items():
+            class_report = classification_report(
+                prediction_data["actual"].astype(str).str.upper(),
+                prediction_data[prediction_column].astype(str).str.upper(),
+                labels=class_names,
+                output_dict=True,
+                zero_division=0,
+            )
+            for class_name in class_names:
+                class_rows.append(
+                    {
+                        "Model": model_name,
+                        "Modulation": class_name,
+                        "Precision (%)": class_report[class_name]["precision"] * 100,
+                        "Recall (%)": class_report[class_name]["recall"] * 100,
+                        "F1 Score (%)": class_report[class_name]["f1-score"] * 100,
+                        "Support": int(class_report[class_name]["support"]),
+                    }
+                )
+
+        class_frame = pd.DataFrame(class_rows)
+        selected_class_metric = st.selectbox(
+            "Choose class-wise metric",
+            ["Recall (%)", "F1 Score (%)", "Precision (%)"],
+            index=0,
+            key="home_dashboard_class_metric",
+        )
+        class_pivot = class_frame.pivot(
+            index="Modulation",
+            columns="Model",
+            values=selected_class_metric,
+        )
+        st.bar_chart(class_pivot, use_container_width=True)
+        st.dataframe(class_frame, use_container_width=True, hide_index=True)
+
+        st.subheader("Confusion Matrix Preview")
+        selected_confusion_model = st.selectbox(
+            "Select model for confusion matrix",
+            list(model_prediction_columns),
+            index=2,
+            key="home_dashboard_confusion_model",
+        )
+        selected_prediction_column = model_prediction_columns[selected_confusion_model]
+        confusion = confusion_matrix(
+            prediction_data["actual"].astype(str).str.upper(),
+            prediction_data[selected_prediction_column].astype(str).str.upper(),
+            labels=class_names,
+        )
+        confusion_frame = pd.DataFrame(
+            confusion,
+            index=class_names,
+            columns=class_names,
+        )
+        confusion_frame.index.name = "Actual / Predicted"
+        st.dataframe(confusion_frame, use_container_width=True)
+
+        fig, ax = plt.subplots(figsize=(6.5, 4.5))
+        image = ax.imshow(confusion, interpolation="nearest", cmap="Blues")
+        ax.set_title(f"{selected_confusion_model} — Confusion Matrix")
+        ax.set_xlabel("Predicted modulation")
+        ax.set_ylabel("Actual modulation")
+        ax.set_xticks(range(len(class_names)), class_names)
+        ax.set_yticks(range(len(class_names)), class_names)
+        threshold = confusion.max() / 2 if confusion.size and confusion.max() else 0
+        for row_index in range(confusion.shape[0]):
+            for column_index in range(confusion.shape[1]):
+                ax.text(
+                    column_index,
+                    row_index,
+                    f"{confusion[row_index, column_index]:,}",
+                    ha="center",
+                    va="center",
+                    color="white" if confusion[row_index, column_index] > threshold else "black",
+                )
+        fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
+        fig.tight_layout()
+        show_figure(fig)
+        st.caption("Class-wise metrics and confusion matrices are calculated from the saved independent prediction file.")
+    else:
+        st.info(
+            "Class-wise charts and confusion matrices require "
+            "reports/independent_model_comparison_v21_predictions.csv. "
+            "This report is generated by the independent model comparison workflow."
+        )
+        hybrid_recall_fallback = pd.DataFrame(
+            {"Hybrid CNN V2.1 Recall (%)": [94, 59, 67, 62]},
+            index=class_names,
+        )
+        st.write("Previously recorded rounded Hybrid CNN V2.1 class recalls")
+        st.bar_chart(hybrid_recall_fallback, use_container_width=True)
+        st.caption(
+            "Rounded fallback values only. The exact class-wise table and "
+            "confusion matrix appear when the prediction CSV is available."
+        )
+
+    # -------------------------------------------------
+    # MULTI-WINDOW EXPERIMENT
+    # -------------------------------------------------
+
+    st.divider()
+    st.subheader("Single-Window vs Multi-Window Experiment")
+    st.write(
+        "A paired 350-signal AWGN experiment compared single-window inference "
+        "with aggregation across multiple signal windows."
+    )
+
+    multi_col1, multi_col2, multi_col3, multi_col4 = st.columns(4)
+    with multi_col1:
+        st.metric("Single-Window Accuracy", "50.57%")
+    with multi_col2:
+        st.metric("Multi-Window Accuracy", "60.29%", delta="+9.71 pp")
+    with multi_col3:
+        st.metric("McNemar p-value", "0.000509")
+    with multi_col4:
+        st.metric("Inference Time", "2.38 ms → 18.60 ms")
+
+    multiwindow_chart = pd.DataFrame(
+        {"Accuracy (%)": [50.57, 60.29]},
+        index=["Single-window", "Multi-window"],
+    )
+    st.bar_chart(multiwindow_chart, use_container_width=True)
+    st.caption(
+        "Scope limitation: this 350-trial experiment covered selected AWGN "
+        "conditions for 8PSK and 16QAM only. It does not establish that "
+        "multi-window inference improves every modulation, channel or SNR. "
+        "Multi-window inference was approximately 7.8× slower in this experiment."
+    )
+
+    # -------------------------------------------------
+    # LEGACY V1 BASELINE
+    # -------------------------------------------------
+
+    with st.expander("View Original V1 Baseline Results"):
+        legacy_col1, legacy_col2 = st.columns(2)
+        legacy_svm_accuracy = (
+            svm_metrics.get("test_accuracy") * 100
+            if svm_metrics and svm_metrics.get("test_accuracy") is not None
+            else None
+        )
+        legacy_cnn_accuracy = (
+            cnn_metrics.get("test_accuracy") * 100
+            if cnn_metrics and cnn_metrics.get("test_accuracy") is not None
+            else None
+        )
+        with legacy_col1:
+            st.metric(
+                "Original SVM V1 Test Accuracy",
+                f"{legacy_svm_accuracy:.2f}%" if legacy_svm_accuracy is not None else "N/A",
+            )
+        with legacy_col2:
+            st.metric(
+                "Original CNN V1 Test Accuracy",
+                f"{legacy_cnn_accuracy:.2f}%" if legacy_cnn_accuracy is not None else "N/A",
+            )
+        st.caption(
+            "Legacy V1 training dataset: 4,000 examples. These results are shown "
+            "separately because they came from an earlier evaluation setup and "
+            "should not be directly compared with the V2/V2.1 independent-evaluation results."
+        )
+
+    # -------------------------------------------------
+    # CORE SYSTEM MODULES
+    # -------------------------------------------------
+
+    st.divider()
     st.header("Core System Modules")
 
     c1, c2 = st.columns(2)
 
     with c1:
-
         st.markdown(
             """
             <div class="info-box">
                 <h3>📶 Signal Generation</h3>
-                <p>BPSK, QPSK, 8PSK and 16-QAM digital
-                communication signal generation.</p>
+                <p>BPSK, QPSK, 8PSK and 16-QAM digital communication signal generation.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
         st.markdown(
             """
             <div class="info-box">
                 <h3>📡 Channel Simulation</h3>
-                <p>AWGN noise injection and SNR measurement.</p>
+                <p>AWGN signal generation and simulated AWGN, Rayleigh and Rician channel evaluation.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
         st.markdown(
             """
             <div class="info-box">
                 <h3>📊 Signal Visualization</h3>
-                <p>Constellation, time-domain and FFT analysis.</p>
+                <p>Constellation, time-domain and frequency-spectrum analysis.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
     with c2:
-
         st.markdown(
             """
             <div class="info-box">
                 <h3>🧠 AI Classification</h3>
-                <p>Automatic digital modulation identification
-                through SVM and CNN.</p>
+                <p>SVM, CNN and hybrid CNN-based digital modulation identification.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
         st.markdown(
             """
             <div class="info-box">
                 <h3>📈 Model Comparison</h3>
-                <p>Compare model accuracy and performance
-                under different noise conditions.</p>
+                <p>Independent model comparison, SNR analysis, channel analysis and class-wise metrics.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
         st.markdown(
             """
             <div class="info-box">
                 <h3>📄 Research Reports</h3>
-                <p>Download model performance, signal data
-                and experimental reports.</p>
+                <p>Download model performance, signal data and experimental reports.</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
+    # -------------------------------------------------
+    # RESEARCH SCOPE AND LIMITATIONS
+    # -------------------------------------------------
+
     st.divider()
+    st.header("Research Scope and Limitations")
+    scope_col1, scope_col2 = st.columns(2)
+    with scope_col1:
+        st.markdown(
+            chr(10).join(
+                [
+                    "**Implemented**",
+                    "- Four digital modulation classes: BPSK, QPSK, 8PSK and 16QAM.",
+                    "- SVM V2, CNN V2 and Hybrid CNN V2.1 model configurations.",
+                    "- Synthetic channel evaluation across AWGN, Rayleigh and Rician conditions.",
+                    "- SNR-wise and class-wise performance analysis.",
+                ]
+            )
+        )
+    with scope_col2:
+        st.markdown(
+            chr(10).join(
+                [
+                    "**Limitations**",
+                    "- Results are based on synthetic signals generated by the project simulator.",
+                    "- No real SDR or over-the-air hardware validation has been completed.",
+                    "- Performance can change with real-world hardware, propagation and interference.",
+                    "- Multi-window results are limited to the conditions stated above.",
+                ]
+            )
+        )
 
     st.info(
-        "Use the sidebar to explore the different engineering "
-        "and AI modules."
+        "Use the sidebar to explore Signal Lab, AI Classification, Model Comparison, "
+        "Performance Analysis and the research reports."
     )
 
 

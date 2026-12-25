@@ -205,7 +205,7 @@ st.sidebar.markdown(
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "RF Intelligence | Major Project"
+    "RF Intelligence"
 )
 
 

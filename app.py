@@ -243,7 +243,7 @@ if page == "Home Dashboard":
 
     # ---------------------------------------------
     # PERFORMANCE CARDS
-   # ---------------------------------------------
+    # ---------------------------------------------
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -280,6 +280,31 @@ if page == "Home Dashboard":
             "CNN Test Accuracy",
             f"{cnn_accuracy:.2f}%" if cnn_accuracy is not None else "N/A",
         )
+
+    # ---------------------------------------------
+    # LATEST MODEL PERFORMANCE
+    # ---------------------------------------------
+
+    st.subheader("Latest Model Performance")
+
+    v2_col1, v2_col2, v2_col3 = st.columns(3)
+
+    with v2_col1:
+        st.metric("SVM V2 Accuracy", "62.51%")
+
+    with v2_col2:
+        st.metric("CNN V2 Accuracy", "54.18%")
+
+    with v2_col3:
+        st.metric("Hybrid CNN V2.1 Accuracy", "70.40%")
+
+    st.caption(
+        "Independent evaluation using 8,000 synthetic RF signals. "
+        "Results are simulation-based and have not been validated "
+        "using real SDR or hardware signals."
+    )
+
+    st.divider()    
 st.divider()
 
 st.header("Core System Modules")
